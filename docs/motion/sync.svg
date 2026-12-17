@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 192 192" fill="none">
+  <title>Audio synchronized</title>
+  <g stroke="#F3F7FB" stroke-linecap="round">
+    <path d="M96 34V158" stroke-width="1.5" stroke-opacity=".58"/>
+    <path d="M92 34H100M92 158H100" stroke-width="2.5"/>
+  </g>
+  <g stroke="#68FFD1" stroke-width="2.8" stroke-linecap="round">
+    <path transform="translate(96 66)" d="M-65 -1.5V1.5M-60 -2V2M-55 -4V4M-50 -2V2M-45 -7V7M-40 -4V4M-35 -10V10M-30 -15V15M-25 -7V7M-20 -4V4M-15 -6V6M-10 -11V11M-5 -15V15M0 -20V20M5 -10V10M10 -7V7M15 -13V13M20 -6V6M25 -4V4M30 -9V9M35 -5V5M40 -3V3M45 -6V6M50 -3V3M55 -2V2M60 -1.5V1.5M65 -1.5V1.5"/>
+    <path transform="translate(96 126)" d="M-65 -1.5V1.5M-60 -2V2M-55 -4V4M-50 -2V2M-45 -7V7M-40 -4V4M-35 -10V10M-30 -15V15M-25 -7V7M-20 -4V4M-15 -6V6M-10 -11V11M-5 -15V15M0 -20V20M5 -10V10M10 -7V7M15 -13V13M20 -6V6M25 -4V4M30 -9V9M35 -5V5M40 -3V3M45 -6V6M50 -3V3M55 -2V2M60 -1.5V1.5M65 -1.5V1.5"/>
+  </g>
+  <circle cx="96" cy="96" r="3" fill="#F3F7FB"/>
+</svg>

@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pocket Director · השוואה לפיגמה</title>
+<style>
+* {box-sizing:border-box}
+body {margin:0;background:#0c0f12;color:#f3f7fb;font:16px/1.5 system-ui,sans-serif}
+main {max-width:930px;padding:22px;margin:auto}
+header,nav,.views {display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1,p,figure {margin:0}
+h1 {font-size:22px}
+a {color:#68ffd1}
+nav {justify-content:start;gap:8px;margin:16px 0}
+button {border:1px solid #313942;color:inherit;background:#1b2128;border-radius:12px;font:inherit;padding:7px 16px;cursor:pointer}
+button[aria-pressed=true] {background:#10392f;color:#68ffd1;border-color:currentColor}
+.views {align-items:start;justify-content:center;gap:3%;direction:ltr}
+figure {width:48.5%;max-width:min(400px,35vh);text-align:center}
+figcaption {font-weight:600;padding-bottom:8px}
+.screen {aspect-ratio:400/808;border-radius:14px;overflow:hidden;outline:1px solid #313942;background:#13181e}
+img {display:block;width:100%;height:auto}
+#reference {margin-top:-8%}
+#emulator {margin-top:-6.66667%}
+p {font-size:14px;color:#abb4c0;max-width:740px;margin:18px auto 0;text-align:center}
+</style>
+<main>
+  <header>
+    <h1 dir="ltr">Pocket Director</h1>
+    <a href="https://www.figma.com/design/IGkzPeMJiAbcua5v3eSmII/Pocket-Director?node-id=3-455">פתיחת העיצוב בפיגמה</a>
+  </header>
+  <nav aria-label="בחירת מסך">
+    <button data-ref="projects" data-app="projects">פרויקטים</button>
+    <button data-ref="camera-a" data-app="editor" aria-pressed="true">זווית A</button>
+    <button data-ref="camera-b" data-app="camera-b">זווית B</button>
+    <button data-ref="portrait" data-app="export">ייצוא אנכי</button>
+  </nav>
+  <div class="views">
+    <figure><figcaption>Figma</figcaption><div class="screen"><img id="reference" src="../motion/figma/camera-a.png" alt="העיצוב המקורי"></div></figure>
+    <figure><figcaption>Android</figcaption><div class="screen"><img id="emulator" src="editor.png" alt="צילום מסך מהאמולטור"></div></figure>
+  </div>
+  <p>שני המסכים מוצגים באותו רוחב, החל מהקצה העליון של תוכן האפליקציה. הפיגמה כוללת תמונות לדוגמה. באמולטור מוצגים סרטוני הסקייטבורד, גלי השמע ונתוני הפרויקטים שנשמרו במכשיר. סרגל הניווט של אנדרואיד משאיר פחות מקום בתחתית המסך.</p>
+</main>
+<script>
+const controls = document.querySelectorAll('button')
+for (const control of controls) control.onclick = () => {
+  for (const button of controls) button.setAttribute('aria-pressed', String(control === button))
+  document.getElementById('reference').src = '../motion/figma/' + control.dataset.ref + '.png'
+  document.getElementById('emulator').src = control.dataset.app + '.png'
+}
+</script>
+</html>

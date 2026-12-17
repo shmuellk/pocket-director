@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 192 192" fill="none">
+  <title>Video saved</title>
+  <circle cx="96" cy="96" r="52" stroke="#68FFD1" stroke-width="4"/>
+  <path d="M74 96L89 111L120 80" stroke="#68FFD1" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+  <path fill="#F3F7FB" transform="translate(146 46)" d="M0 -10C0 -1.8 1.8 0 10 0C1.8 0 0 1.8 0 10C0 1.8 -1.8 0 -10 0C-1.8 0 0 -1.8 0 -10Z"/>
+  <path fill="#68FFD1" transform="translate(161 61)" d="M0 -5C0 -0.9 0.9 0 5 0C0.9 0 0 0.9 0 5C0 0.9 -0.9 0 -5 0C-0.9 0 0 -0.9 0 -5Z"/>
+  <path fill="#68FFD1" transform="translate(44 143)" d="M0 -7C0 -1.26 1.26 0 7 0C1.26 0 0 1.26 0 7C0 1.26 -1.26 0 -7 0C-1.26 0 0 -1.26 0 -7Z"/>
+</svg>

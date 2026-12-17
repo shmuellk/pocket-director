@@ -10,12 +10,40 @@ export type SavedDraft = Omit<Draft, 'a' | 'b'> & {
 
 const prefix = 'director.draft.v1.';
 
-export function isDemo(item: SavedDraft) {
+export const rampDemo = {
+  title: 'קפיצה מעל המעקה',
+  duration: 5000,
+  jump: 3200,
+  cuts: [2000, 3120],
+};
+
+function hasDemoClips(item: SavedDraft, wide: string, second: string) {
   return (
     item.a.startsWith('file:') &&
-    item.a.endsWith('/Skate-A-Wide.mp4') &&
-    item.b.endsWith('/Skate-B-Low.mp4')
+    item.b.startsWith('file:') &&
+    item.a.endsWith('/' + wide + '.mp4') &&
+    item.b.endsWith('/' + second + '.mp4')
   );
+}
+
+export function isRampDemo(item: SavedDraft) {
+  return hasDemoClips(item, 'Ramp-A-Wide', 'Ramp-B-Low');
+}
+
+export function demoInitialTime(item: SavedDraft) {
+  const {trimStart, trimEnd} = item.edit;
+  // Existing drafts still refer to the original clips in private app storage.
+  let jump: number;
+  if (isRampDemo(item)) {
+    jump = rampDemo.jump;
+  } else if (hasDemoClips(item, 'Sunset-A-Wide', 'Sunset-B-Detail')) {
+    jump = 3000;
+  } else if (hasDemoClips(item, 'Skate-A-Wide', 'Skate-B-Low')) {
+    jump = 5000;
+  } else {
+    return undefined;
+  }
+  return trimStart <= jump && jump < trimEnd ? jump : undefined;
 }
 
 export function snapshot({a, b, ...project}: Draft): SavedDraft {

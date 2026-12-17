@@ -4,12 +4,13 @@ import {SafeAreaProvider, SafeAreaView} from 'react-native-safe-area-context';
 import {Clip, createEdit, Draft, Edit, media} from './src/media';
 import {
   SavedDraft,
-  isDemo,
+  demoInitialTime,
   loadDrafts,
   removeDraft,
   resume,
   snapshot,
   storeDraft,
+  rampDemo,
 } from './src/drafts';
 import {color, styles, StudioViewport} from './src/ui';
 import {Editor} from './src/Editor';
@@ -73,12 +74,12 @@ function Project() {
       b,
       edit: createEdit(a, b),
     };
-    if (fromDemo) draft.edit = {...draft.edit, first: 'B', cuts: [4000, 6000]};
+    if (fromDemo) draft.edit = {...draft.edit, cuts: [...rampDemo.cuts]};
     save(draft);
     setImporting(false);
     setSession({
       draft,
-      initialTime: fromDemo ? 5000 : undefined,
+      initialTime: fromDemo ? rampDemo.jump : undefined,
       startInSync: !fromDemo || a.clap === null || b.clap === null,
     });
   }
@@ -89,16 +90,14 @@ function Project() {
     try {
       if (item) {
         const draft = await resume(item);
-        const {trimStart, trimEnd} = draft.edit;
-        const showJump = isDemo(item) && trimStart <= 5000 && trimEnd > 5000;
         setSession({
           draft,
           startInSync: false,
-          initialTime: showJump ? 5000 : undefined,
+          initialTime: demoInitialTime(item),
         });
       } else {
         const [a, b] = await media.demo();
-        start(a, b, 'קפיצה בטיילת', true);
+        start(a, b, rampDemo.title, true);
       }
     } catch {
       if (item) {

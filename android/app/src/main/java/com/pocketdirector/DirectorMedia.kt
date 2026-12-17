@@ -25,14 +25,18 @@ import com.facebook.react.bridge.ReactApplicationContext
 import com.facebook.react.bridge.ReactContextBaseJavaModule
 import com.facebook.react.bridge.ReactMethod
 import com.facebook.react.bridge.ReadableMap
+import com.facebook.react.bridge.WritableArray
 import com.facebook.react.bridge.WritableMap
 import java.io.ByteArrayOutputStream
 import java.io.File
+import java.io.IOException
 import java.util.concurrent.Executors
 
 private const val PICK_VIDEO = 6722
 private const val TAG = "DirectorMedia"
-private val demoNames = listOf("Skate-A-Wide.mp4", "Skate-B-Low.mp4")
+private const val DEMO_FRAME_COUNT = 16
+// Use new paths so existing drafts still read their original files from filesDir.
+private val demoNames = listOf("Ramp-A-Wide.mp4", "Ramp-B-Low.mp4")
 
 class DirectorMedia(private val context: ReactApplicationContext) : ReactContextBaseJavaModule(context) {
     private data class ActiveExport(val transformer: Transformer, val output: File)
@@ -140,7 +144,8 @@ class DirectorMedia(private val context: ReactApplicationContext) : ReactContext
         }
         // The bridge consumes the returned map, so retain the original on the media worker.
         return demoCache.getOrPut(name) {
-            inspect(Uri.fromFile(file), "demo/" + file.nameWithoutExtension)
+            val key = "${file.nameWithoutExtension}-${file.length()}-${file.lastModified()}"
+            inspect(Uri.fromFile(file), File(context.cacheDir, "demo-frames-v1/$key"))
         }.copy()
     }
 
@@ -154,7 +159,63 @@ class DirectorMedia(private val context: ReactApplicationContext) : ReactContext
         }
     }
 
-    private fun inspect(uri: Uri, demoFrames: String? = null): WritableMap {
+    // Android may reclaim individual files. Never let a cache miss block the editor.
+    private fun readFrame(file: File): ByteArray? {
+        if (!file.isFile) return null
+        return try {
+            file.readBytes().takeIf { bytes ->
+                // A JPEG interrupted during a write is missing its end marker.
+                bytes.size >= 4 && bytes[0] == 0xff.toByte() && bytes[1] == 0xd8.toByte() &&
+                    bytes[bytes.lastIndex - 1] == 0xff.toByte() && bytes.last() == 0xd9.toByte()
+            }
+        } catch (_: IOException) {
+            null
+        }
+    }
+
+    private fun sampleThumbnails(
+        meta: MediaMetadataRetriever,
+        durationMs: Long,
+        frameDir: File?
+    ): WritableArray {
+        val demo = frameDir != null
+        val frames = if (demo) DEMO_FRAME_COUNT else (durationMs / 700).toInt().coerceIn(8, 20)
+        val width = if (demo) 256 else 224
+        val quality = if (demo) 85 else 72
+        val thumbnails = Arguments.createArray()
+        val out = ByteArrayOutputStream()
+        frameDir?.mkdirs()
+        var hits = 0
+        for (i in 0 until frames) {
+            val target = frameDir?.let { File(it, "$i.jpg") }
+            var jpeg = target?.let(::readFrame)
+            if (jpeg == null) {
+                val timeUs = (2 * i + 1) * durationMs * 500 / frames
+                val bitmap = meta.getScaledFrameAtTime(
+                    timeUs, MediaMetadataRetriever.OPTION_CLOSEST, width, 144
+                ) ?: continue
+                out.reset()
+                try {
+                    if (!bitmap.compress(Bitmap.CompressFormat.JPEG, quality, out)) continue
+                } finally {
+                    bitmap.recycle()
+                }
+                jpeg = out.toByteArray()
+                try {
+                    target?.writeBytes(jpeg)
+                } catch (_: IOException) {
+                    // Keep the in-memory preview usable even when the cache is full.
+                }
+            } else {
+                hits++
+            }
+            thumbnails.pushString("data:image/jpeg;base64," + Base64.encodeToString(jpeg, Base64.NO_WRAP))
+        }
+        if (demo) Log.d(TAG, "Demo thumbnails: ${thumbnails.size()} loaded, $hits cached")
+        return thumbnails
+    }
+
+    private fun inspect(uri: Uri, frameDir: File? = null): WritableMap {
         val meta = MediaMetadataRetriever()
         try {
             meta.setDataSource(context, uri)
@@ -165,25 +226,7 @@ class DirectorMedia(private val context: ReactApplicationContext) : ReactContext
             require(duration > 0)
             val count = meta.extractMetadata(MediaMetadataRetriever.METADATA_KEY_VIDEO_FRAME_COUNT)?.toDoubleOrNull()
             val fps = count?.let { it * 1000 / duration }?.takeIf { it in 1.0..240.0 } ?: 30.0
-            val thumbnails = Arguments.createArray()
-            val out = ByteArrayOutputStream()
-            val packaged = demoFrames?.let { context.assets.list(it)?.sorted() }.orEmpty()
-            val frames = packaged.size.takeIf { it > 0 } ?: (duration / 700).toInt().coerceIn(8, 20)
-            for (i in 0 until frames) {
-                val jpeg = if (packaged.isNotEmpty()) {
-                    context.assets.open("$demoFrames/${packaged[i]}").use { it.readBytes() }
-                } else {
-                    val timeUs = (2 * i + 1) * duration * 500 / frames
-                    val bitmap = meta.getScaledFrameAtTime(
-                        timeUs, MediaMetadataRetriever.OPTION_CLOSEST, 224, 144
-                    ) ?: continue
-                    out.reset()
-                    bitmap.compress(Bitmap.CompressFormat.JPEG, 72, out)
-                    bitmap.recycle()
-                    out.toByteArray()
-                }
-                thumbnails.pushString("data:image/jpeg;base64," + Base64.encodeToString(jpeg, Base64.NO_WRAP))
-            }
+            val thumbnails = sampleThumbnails(meta, duration, frameDir)
             val hasAudio = meta.extractMetadata(MediaMetadataRetriever.METADATA_KEY_HAS_AUDIO) == "yes"
             val analysis = if (hasAudio) {
                 runCatching { analyzeAudio(context, uri, duration) }

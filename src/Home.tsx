@@ -13,7 +13,7 @@ import {
   View,
 } from 'react-native';
 import Svg, {Defs, LinearGradient, Rect, Stop} from 'react-native-svg';
-import {isDemo, SavedDraft} from './drafts';
+import {isRampDemo, SavedDraft, rampDemo} from './drafts';
 import {Clip, media, timestamp} from './media';
 import {useReducedMotion} from './Motion';
 import {Button, color, font, Icon, styles, Text, Tool} from './ui';
@@ -53,7 +53,7 @@ function Cover({
 }) {
   const scale = useRef(new Animated.Value(1)).current;
   const reduce = useReducedMotion();
-  const demo = !draft || isDemo(draft);
+  const demo = !draft || isRampDemo(draft);
   const loading = pending === (draft?.id ?? 'demo');
   function zoom(toValue: number) {
     if (reduce) return;
@@ -72,7 +72,9 @@ function Cover({
         accessibilityLabel={
           draft ? 'המשך עריכה של ' + draft.title : 'התנסות בדמו'
         }
-        accessibilityHint={draft ? 'לחיצה ארוכה למחיקת הטיוטה' : undefined}
+        accessibilityHint={
+          draft ? 'לחיצה ארוכה למחיקת הטיוטה' : 'שני טייקים מסונכרנים'
+        }
         style={s.coverButton}
         disabled={pending !== null}
         onPress={() => open(draft)}
@@ -87,7 +89,7 @@ function Cover({
             }
             fadeDuration={reduce ? 0 : 160}
             resizeMode="cover"
-            style={[demo ? s.demoCover : s.coverImage, {transform: [{scale}]}]}
+            style={[s.coverImage, {transform: [{scale}]}]}
           />
         ) : (
           <Icon name="film" color={color.mid} size={44} />
@@ -107,7 +109,9 @@ function Cover({
           </Defs>
           <Rect width="100%" height="100%" fill="url(#shade)" />
         </Svg>
-        <Text style={s.duration}>{draft ? duration(draft) : '00:10'}</Text>
+        <Text style={s.duration}>
+          {draft ? duration(draft) : timestamp(rampDemo.duration, false)}
+        </Text>
         <View style={s.coverCaption}>
           <View style={s.play}>
             {loading ? (
@@ -118,11 +122,11 @@ function Cover({
           </View>
           <View style={s.coverText}>
             <Text style={s.heading} numberOfLines={1}>
-              {draft?.title ?? 'קפיצה בטיילת'}
+              {draft?.title ?? rampDemo.title}
             </Text>
-            <Text style={s.coverMeta} numberOfLines={1}>
+            <Text style={s.coverMeta} numberOfLines={1} adjustsFontSizeToFit>
               {draft ? 'נערך ' + lastEdit(draft.updatedAt) : 'התנסות בדמו'}
-              {'  ·  שתי זוויות'}
+              {demo ? '  ·  שני טייקים מסונכרנים' : '  ·  שתי זוויות'}
             </Text>
           </View>
         </View>
@@ -268,6 +272,7 @@ export function Home({
           <Pressable
             accessibilityRole="button"
             accessibilityLabel="התנסות בדמו"
+            accessibilityHint="שני טייקים מסונכרנים"
             disabled={busy}
             style={({pressed}) => [s.linkButton, pressed && s.pressed]}
             onPress={() => open()}
@@ -497,14 +502,6 @@ const s = StyleSheet.create({
   },
   coverButton: {flex: 1, alignItems: 'center', justifyContent: 'center'},
   coverImage: {width: '100%', height: '100%', position: 'absolute'},
-  // Figma keeps the skater (45% across the 500 × 345 photo) centered.
-  demoCover: {
-    position: 'absolute',
-    top: '-4%',
-    left: '-0.47826%',
-    width: '112.174%',
-    height: '108%',
-  },
   coverCaption: {
     position: 'absolute',
     left: 18,

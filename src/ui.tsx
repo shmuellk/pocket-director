@@ -1,5 +1,6 @@
 import React from 'react';
 import {
+  Platform,
   Pressable,
   StyleSheet,
   Text as NativeText,
@@ -10,11 +11,11 @@ import {
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import {
   ArrowLeftRight,
-  ArrowRight,
+  ArrowLeft,
   ArrowUpRight,
   AudioLines,
   Check,
-  ChevronLeft,
+  ChevronRight,
   Crop,
   Download,
   Film,
@@ -53,13 +54,23 @@ export const color = {
   low: '#46505D',
   sand: '#F4B579',
 };
-export const font = {
-  medium: 'HeeboMedium',
-  semi: 'HeeboSemiBold',
-  bold: 'HeeboBold',
-  mono: 'IBMPlexMonoMedium',
-  brand: 'SpaceGroteskBold',
-};
+// iOS uses the registered PostScript name. Android resolves the font asset file.
+export const font =
+  Platform.OS === 'ios'
+    ? {
+        medium: 'Heebo-Medium',
+        semi: 'Heebo-SemiBold',
+        bold: 'Heebo-Bold',
+        mono: 'IBMPlexMono-Medium',
+        brand: 'SpaceGrotesk-Bold',
+      }
+    : {
+        medium: 'HeeboMedium',
+        semi: 'HeeboSemiBold',
+        bold: 'HeeboBold',
+        mono: 'IBMPlexMonoMedium',
+        brand: 'SpaceGroteskBold',
+      };
 
 // Figma's 400 x 864 device includes 32/24 px of system chrome. Android
 // supplies the real insets. Use the remaining height for flexible gaps.
@@ -120,7 +131,7 @@ const icons = {
   film: Film,
   check: Check,
   swap: ArrowLeftRight,
-  back: ArrowRight,
+  back: ArrowLeft,
   undo: Undo2,
   redo: Redo2,
   pause: Pause,
@@ -135,7 +146,7 @@ const icons = {
   close: X,
   settings: SlidersHorizontal,
   brand: PanelsTopLeft,
-  chevron: ChevronLeft,
+  chevron: ChevronRight,
   previous: SkipBack,
   next: SkipForward,
   expand: Maximize2,
@@ -218,7 +229,6 @@ export function Button({
       onPress={onPress}
       style={({pressed}) => [
         styles.button,
-        icon === 'plus' && {flexDirection: 'row-reverse'},
         small && styles.smallButton,
         secondary && styles.secondary,
         {opacity: disabled ? 0.42 : pressed ? 0.74 : 1},
@@ -245,7 +255,7 @@ export function Header({
 }) {
   return (
     <View style={styles.header}>
-      {back && <Tool icon="back" label="חזרה" onPress={back} />}
+      {back && <Tool icon="back" label="Back" onPress={back} />}
       <Text numberOfLines={1} style={styles.title}>
         {title}
       </Text>
@@ -263,12 +273,12 @@ export const styles = StyleSheet.create({
   },
   body: {paddingHorizontal: 20, paddingVertical: 14, gap: 14, flexGrow: 1},
   header: {
-    paddingLeft: 16,
-    paddingRight: 6,
+    paddingLeft: 6,
+    paddingRight: 16,
     minHeight: 62,
     paddingTop: 6,
     paddingBottom: 8,
-    flexDirection: 'row-reverse',
+    flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
   },
@@ -278,17 +288,22 @@ export const styles = StyleSheet.create({
     fontSize: 19,
     lineHeight: 26,
     color: color.paper,
-    textAlign: 'right',
+    textAlign: 'left',
   },
   text: {
     fontSize: 16,
     lineHeight: 24,
     fontFamily: font.medium,
     color: color.paper,
-    textAlign: 'right',
+    textAlign: 'left',
   },
   link: {fontSize: 16, fontFamily: font.semi, color: color.mint},
-  tool: {height: 48, width: 48, alignItems: 'center', justifyContent: 'center'},
+  tool: {
+    height: 48,
+    width: 48,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   button: {
     borderRadius: 16,
     backgroundColor: color.mint,

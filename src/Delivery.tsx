@@ -3,6 +3,7 @@ import {
   ActivityIndicator,
   Alert,
   Image,
+  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -36,13 +37,13 @@ export function ExportSettings({
   const summaryHeight = Math.max(44, Math.min(72, height - 725));
   return (
     <View style={s.export}>
-      <Text style={[s.section, dense && s.denseSection]}>יחס תמונה</Text>
+      <Text style={[s.section, dense && s.denseSection]}>Aspect ratio</Text>
       <AspectRow
         aspect={edit.aspect}
         choose={(aspect) => update({...edit, aspect})}
       />
       <Text style={[s.section, s.resolution, dense && s.denseSection]}>
-        רזולוציה
+        Resolution
       </Text>
       <ResolutionRow edit={edit} onEdit={update} />
       <View style={s.space} />
@@ -65,7 +66,7 @@ export function ExportSettings({
           {error}
         </Text>
       )}
-      <Button label="שמירה למכשיר" disabled={disabled} onPress={save} />
+      <Button label="Save to device" disabled={disabled} onPress={save} />
     </View>
   );
 }
@@ -95,7 +96,7 @@ export function Exporting({poster, edit}: {poster?: string; edit: Edit}) {
         {paddingTop: Math.max(18, (height - 386) / 2)},
       ]}
     >
-      <Text style={s.title}>מייצא את הסרטון</Text>
+      <Text style={s.title}>Exporting video</Text>
       <View style={s.poster}>
         {poster && (
           <Image source={{uri: poster}} style={StyleSheet.absoluteFill} />
@@ -104,7 +105,7 @@ export function Exporting({poster, edit}: {poster?: string; edit: Edit}) {
       <View style={s.progress}>
         {percent === null ? (
           <ActivityIndicator
-            accessibilityLabel="מייצא את הסרטון"
+            accessibilityLabel="Exporting video"
             color={color.mint}
           />
         ) : (
@@ -113,7 +114,7 @@ export function Exporting({poster, edit}: {poster?: string; edit: Edit}) {
             accessible
             accessibilityRole="progressbar"
             accessibilityLabel={
-              'מייצא את הסרטון, ' +
+              'Exporting video, ' +
               edit.resolution +
               'p, ' +
               timestamp(edit.trimEnd - edit.trimStart, false)
@@ -124,7 +125,11 @@ export function Exporting({poster, edit}: {poster?: string; edit: Edit}) {
           </View>
         )}
       </View>
-      <Text style={s.savingNote}>הקליפ יישמר בגלריה</Text>
+      <Text style={s.savingNote}>
+        {Platform.OS === 'ios'
+          ? 'Your video will appear in Photos.'
+          : 'Your video will appear in your gallery.'}
+      </Text>
     </ScrollView>
   );
 }
@@ -148,13 +153,13 @@ export function Saved({
   return (
     <ScrollView contentContainerStyle={s.done}>
       <View style={s.close}>
-        <Tool icon="close" label="חזרה לעריכה" onPress={back} />
+        <Tool icon="close" label="Back to editor" onPress={back} />
       </View>
       <View style={s.center}>
         <MotionMark kind="saved" size={dense ? 138 : 192} />
       </View>
       <Text accessibilityLiveRegion="polite" style={[s.title, {marginTop: 1}]}>
-        הקליפ נשמר בגלריה
+        {Platform.OS === 'ios' ? 'Saved to Photos' : 'Saved to gallery'}
       </Text>
       <View style={[s.output, dense && s.compactOutput]}>
         <Video
@@ -168,7 +173,7 @@ export function Saved({
         {!started && (
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel="ניגון הסרטון שנשמר"
+            accessibilityLabel="Play saved video"
             onPress={() => setStarted(true)}
             style={StyleSheet.absoluteFill}
           >
@@ -183,22 +188,22 @@ export function Saved({
       <View style={s.summary}>
         <Text style={s.mono}>MP4</Text>
         <Text style={edit.aspect === 'source' ? s.note : s.mono}>
-          {edit.aspect === 'source' ? 'מקור' : edit.aspect}
+          {edit.aspect === 'source' ? 'Original' : edit.aspect}
         </Text>
         <Text style={s.mono}>{edit.resolution}p</Text>
       </View>
       <Text style={s.note}>{audioLabel(edit.audio)}</Text>
       <View style={s.space} />
       <Button
-        label="שיתוף הסרטון"
+        label="Share video"
         onPress={() =>
           media
             .share(uri)
-            .catch(() => Alert.alert('לא ניתן לפתוח את אפשרויות השיתוף'))
+            .catch(() => Alert.alert('Couldn’t open sharing options'))
         }
       />
       <View style={{height: 15}} />
-      <Button label="חזרה לפרויקטים" secondary onPress={close} />
+      <Button label="Back to projects" secondary onPress={close} />
     </ScrollView>
   );
 }
@@ -222,7 +227,7 @@ const s = StyleSheet.create({
     borderTopWidth: 1,
     borderColor: color.divider,
   },
-  error: {textAlign: 'right', color: color.sand, marginBottom: 12},
+  error: {textAlign: 'left', color: color.sand, marginBottom: 12},
   mono: {
     fontFamily: font.mono,
     fontSize: 13,
@@ -281,7 +286,11 @@ const s = StyleSheet.create({
     paddingTop: 56,
   },
   close: {position: 'absolute', top: 12, right: 16},
-  center: {alignSelf: 'center', borderRadius: 18, backgroundColor: color.panel},
+  center: {
+    alignSelf: 'center',
+    borderRadius: 18,
+    backgroundColor: color.panel,
+  },
   output: {
     width: 284,
     maxWidth: '100%',

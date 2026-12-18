@@ -30,11 +30,15 @@ type HomeProps = {
 function lastEdit(updatedAt: number) {
   const date = new Date(updatedAt);
   const today = new Date();
-  if (today.getTime() - updatedAt < 60_000) return 'עכשיו';
-  if (today.toDateString() === date.toDateString()) return 'היום';
+  if (today.getTime() - updatedAt < 60_000) return 'Just now';
+  if (today.toDateString() === date.toDateString()) return 'Today';
   today.setDate(today.getDate() - 1);
-  if (today.toDateString() === date.toDateString()) return 'אתמול';
-  return [date.getDate(), date.getMonth() + 1, date.getFullYear()].join('.');
+  if (today.toDateString() === date.toDateString()) return 'Yesterday';
+  return date.toLocaleDateString('en-US', {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+  });
 }
 
 function duration(item: SavedDraft) {
@@ -70,10 +74,10 @@ function Cover({
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={
-          draft ? 'המשך עריכה של ' + draft.title : 'התנסות בדמו'
+          draft ? 'Resume editing ' + draft.title : 'Try the demo'
         }
         accessibilityHint={
-          draft ? 'לחיצה ארוכה למחיקת הטיוטה' : 'שני טייקים מסונכרנים'
+          draft ? 'Long press to delete this draft' : 'Two synced takes'
         }
         style={s.coverButton}
         disabled={pending !== null}
@@ -125,8 +129,8 @@ function Cover({
               {draft?.title ?? rampDemo.title}
             </Text>
             <Text style={s.coverMeta} numberOfLines={1} adjustsFontSizeToFit>
-              {draft ? 'נערך ' + lastEdit(draft.updatedAt) : 'התנסות בדמו'}
-              {demo ? '  ·  שני טייקים מסונכרנים' : '  ·  שתי זוויות'}
+              {draft ? lastEdit(draft.updatedAt) : 'Try the demo'}
+              {demo ? '  ·  Two synced takes' : '  ·  Two angles'}
             </Text>
           </View>
         </View>
@@ -134,7 +138,7 @@ function Cover({
       {managing && draft && (
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={'מחיקת הטיוטה ' + draft.title}
+          accessibilityLabel={'Delete draft ' + draft.title}
           disabled={pending !== null}
           onPress={() => onDelete(draft)}
           style={({pressed}) => [s.delete, pressed && s.pressed]}
@@ -182,7 +186,7 @@ export function Home({
         </Text>
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="תצוגה ותנועה"
+          accessibilityLabel="Display & motion"
           disabled={busy}
           onPress={settings}
           style={({pressed}) => [s.settings, pressed && s.pressed]}
@@ -190,7 +194,7 @@ export function Home({
           <Icon name="settings" color={color.paper} />
         </Pressable>
       </View>
-      <Text style={s.pageTitle}>הפרויקטים שלי</Text>
+      <Text style={s.pageTitle}>My projects</Text>
       {pending === 'load' ? (
         <View style={s.cover}>
           <ActivityIndicator color={color.mint} />
@@ -205,17 +209,17 @@ export function Home({
         />
       )}
       <Button
-        label="פרויקט חדש"
+        label="New project"
         icon="plus"
         disabled={busy}
         onPress={newProject}
       />
-      <Text style={[s.subtitle, s.section]}>טיוטות</Text>
+      <Text style={[s.subtitle, s.section]}>Drafts</Text>
       {!others.length && pending !== 'load' && (
         <Text style={s.meta}>
           {latest
-            ? 'טיוטות נוספות יופיעו כאן.'
-            : 'הפרויקטים שתתחילו יישמרו כאן אוטומטית.'}
+            ? 'Your other drafts will appear here.'
+            : 'New projects save here automatically.'}
         </Text>
       )}
       {others.map((item, i) => (
@@ -223,9 +227,11 @@ export function Home({
           key={item.id}
           accessibilityRole="button"
           accessibilityLabel={
-            (managing ? 'מחיקת הטיוטה ' : 'המשך עריכה של ') + item.title
+            (managing ? 'Delete draft ' : 'Resume editing ') + item.title
           }
-          accessibilityHint={managing ? undefined : 'לחיצה ארוכה למחיקת הטיוטה'}
+          accessibilityHint={
+            managing ? undefined : 'Long press to delete this draft'
+          }
           style={({pressed}) => [
             s.row,
             i > 0 && s.divider,
@@ -271,8 +277,8 @@ export function Home({
         <View style={s.actions}>
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel="התנסות בדמו"
-            accessibilityHint="שני טייקים מסונכרנים"
+            accessibilityLabel="Try the demo"
+            accessibilityHint="Two synced takes"
             disabled={busy}
             style={({pressed}) => [s.linkButton, pressed && s.pressed]}
             onPress={() => open()}
@@ -282,17 +288,19 @@ export function Home({
             ) : (
               <Icon name="film" size={17} color={color.mint} />
             )}
-            <Text style={s.link}>התנסות בדמו</Text>
+            <Text style={s.link}>Try the demo</Text>
           </Pressable>
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={managing ? 'סיום ניהול טיוטות' : 'ניהול טיוטות'}
+            accessibilityLabel={
+              managing ? 'Finish managing drafts' : 'Manage drafts'
+            }
             style={({pressed}) => [s.linkButton, pressed && s.pressed]}
             disabled={busy}
             onPress={() => setManaging(!managing)}
           >
             <Text style={managing ? s.link : s.meta}>
-              {managing ? 'סיום' : 'ניהול טיוטות'}
+              {managing ? 'Done' : 'Manage drafts'}
             </Text>
           </Pressable>
         </View>
@@ -312,6 +320,10 @@ export function ImportProject({start, back}: ImportProps) {
   const [title, setTitle] = useState('');
   const reduce = useReducedMotion();
   const [a, b] = clips;
+  function cancel() {
+    for (const clip of clips) if (clip) media.discardImport?.(clip.uri);
+    back();
+  }
   useEffect(() => {
     const handler = BackHandler.addEventListener('hardwareBackPress', () => {
       if (pending === null) back();
@@ -327,17 +339,33 @@ export function ImportProject({start, back}: ImportProps) {
     try {
       const clip = await media.pick();
       if (!clip) return;
-      if (clip.uri === clips[1 - i]?.uri) {
-        Alert.alert('זה אותו סרטון', 'בחרו את הצילום מהזווית השנייה.');
+      const other = clips[1 - i];
+      if (
+        other &&
+        (clip.uri === other.uri ||
+          (await media.sameImport?.(clip.uri, other.uri)))
+      ) {
+        if (clip.uri !== other.uri) media.discardImport?.(clip.uri);
+        Alert.alert(
+          'Video already selected',
+          'Choose a different video for the second angle.'
+        );
         return;
       }
       if (clip.duration < 300) {
-        Alert.alert('הסרטון קצר מדי');
+        media.discardImport?.(clip.uri);
+        Alert.alert('Video too short');
         return;
       }
+      const previous = clips[i];
+      if (previous && previous.uri !== clip.uri)
+        media.discardImport?.(previous.uri);
       setClips(i === 0 ? [clip, b] : [a, clip]);
     } catch {
-      Alert.alert('הייבוא נכשל', 'אפשר לנסות שוב או לבחור סרטון מקומי אחר.');
+      Alert.alert(
+        'Couldn’t import the video',
+        'Try again or choose another video on this device.'
+      );
     } finally {
       setPending(null);
     }
@@ -348,8 +376,8 @@ export function ImportProject({start, back}: ImportProps) {
       <View style={styles.header}>
         <Tool
           icon="back"
-          label="חזרה"
-          onPress={back}
+          label="Back"
+          onPress={cancel}
           disabled={pending !== null}
         />
         <TextInput
@@ -358,9 +386,9 @@ export function ImportProject({start, back}: ImportProps) {
           onChangeText={setTitle}
           style={[styles.title, s.titleField]}
           allowFontScaling={false}
-          accessibilityLabel="שם הפרויקט"
-          accessibilityHint="אפשר להזין כאן שם לפרויקט"
-          placeholder="פרויקט חדש"
+          accessibilityLabel="Project name"
+          accessibilityHint="Enter a name for this project"
+          placeholder="New project"
           placeholderTextColor={color.paper}
           selectionColor={color.mint}
           returnKeyType="done"
@@ -372,8 +400,8 @@ export function ImportProject({start, back}: ImportProps) {
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
       >
-        <Text style={s.heading}>שני צילומים, רגע אחד</Text>
-        <Text style={s.instruction}>בחרו שתי זוויות של אותה פעולה.</Text>
+        <Text style={s.heading}>Two angles, one moment</Text>
+        <Text style={s.instruction}>Choose two videos of the same action.</Text>
         {clips.map((clip, i) => {
           const name = i === 0 ? 'A' : 'B';
           const poster = clip?.thumbnails[0];
@@ -381,12 +409,12 @@ export function ImportProject({start, back}: ImportProps) {
             <Pressable
               key={name}
               accessibilityRole="button"
-              accessibilityLabel={'בחירת זווית ' + name}
+              accessibilityLabel={'Choose angle ' + name}
               accessibilityState={{
                 busy: pending === i,
                 disabled: pending !== null,
               }}
-              accessibilityHint={clip ? 'החלפת סרטון' : 'בחירה מהגלריה'}
+              accessibilityHint={clip ? 'Replace video' : 'Choose video'}
               disabled={pending !== null}
               style={({pressed}) => [s.picker, pressed && s.pressed]}
               onPress={() => pick(i)}
@@ -410,7 +438,7 @@ export function ImportProject({start, back}: ImportProps) {
                 <Text style={s.letter}>{name}</Text>
               </View>
               <View style={s.clipInfo}>
-                <Text style={s.subtitle}>{'זווית ' + name}</Text>
+                <Text style={s.subtitle}>{'Angle ' + name}</Text>
                 {clip && (
                   <Text numberOfLines={1} adjustsFontSizeToFit style={s.time}>
                     {timestamp(clip.duration, false) +
@@ -421,23 +449,24 @@ export function ImportProject({start, back}: ImportProps) {
                 )}
                 <Text style={s.link}>
                   {pending === i
-                    ? 'פותח סרטון…'
+                    ? 'Opening video…'
                     : clip
-                    ? 'החלפת סרטון'
-                    : 'בחירה מהגלריה'}
+                    ? 'Replace video'
+                    : 'Choose video'}
                 </Text>
               </View>
             </Pressable>
           );
         })}
-        <Text style={s.hint}>סנכרון אוטומטי</Text>
+        <Text style={s.hint}>Automatic sync</Text>
         <Text style={[s.instruction, s.syncInstruction]}>
-          מחיאת כף אחת בתחילת שני הצילומים עוזרת לזהות את הפרש הזמן ביניהם.
+          Clap once while both cameras are recording. Pocket Director uses the
+          sound to line up your clips.
         </Text>
       </ScrollView>
       <View style={s.footer}>
         <Button
-          label="סנכרון הזוויות"
+          label="Sync angles"
           disabled={!a || !b || pending !== null}
           onPress={() => {
             if (a && b) {
@@ -487,7 +516,7 @@ const s = StyleSheet.create({
     fontSize: 33,
     lineHeight: 42,
     color: color.paper,
-    textAlign: 'right',
+    textAlign: 'left',
     marginTop: 26,
     marginBottom: 22,
   },
@@ -540,14 +569,14 @@ const s = StyleSheet.create({
     fontSize: 24,
     lineHeight: 34,
     color: color.paper,
-    textAlign: 'right',
+    textAlign: 'left',
   },
   coverMeta: {
     fontFamily: font.medium,
     fontSize: 14,
     lineHeight: 20,
     color: color.paper,
-    textAlign: 'right',
+    textAlign: 'left',
   },
   info: {flex: 1, gap: 4},
   delete: {
@@ -572,7 +601,7 @@ const s = StyleSheet.create({
     fontSize: 19,
     lineHeight: 26,
     color: color.paper,
-    textAlign: 'right',
+    textAlign: 'left',
   },
   linkButton: {
     minHeight: 48,
@@ -587,21 +616,21 @@ const s = StyleSheet.create({
     fontSize: 14,
     lineHeight: 20,
     color: color.mint,
-    textAlign: 'right',
+    textAlign: 'left',
   },
   meta: {
     fontFamily: font.medium,
     fontSize: 14,
     lineHeight: 20,
     color: color.quiet,
-    textAlign: 'right',
+    textAlign: 'left',
   },
   pressed: {opacity: 0.72},
   row: {
     paddingTop: 9,
     paddingBottom: 21,
-    paddingLeft: 2,
-    flexDirection: 'row-reverse',
+    paddingRight: 2,
+    flexDirection: 'row',
     alignItems: 'center',
     gap: 18,
   },
@@ -621,12 +650,12 @@ const s = StyleSheet.create({
     fontSize: 16,
     lineHeight: 24,
     color: color.quiet,
-    textAlign: 'right',
+    textAlign: 'left',
     marginTop: 7,
     marginBottom: 10,
   },
   picker: {
-    flexDirection: 'row-reverse',
+    flexDirection: 'row',
     alignItems: 'center',
     gap: 20,
     borderRadius: 18,
@@ -650,7 +679,7 @@ const s = StyleSheet.create({
   letter: {
     position: 'absolute',
     top: 10,
-    right: 16,
+    left: 16,
     textAlign: 'center',
     borderRadius: 6,
     overflow: 'hidden',
@@ -666,7 +695,7 @@ const s = StyleSheet.create({
     fontSize: 13,
     lineHeight: 20,
     color: color.quiet,
-    textAlign: 'right',
+    textAlign: 'left',
     direction: 'ltr',
     marginBottom: 6,
   },
@@ -676,13 +705,13 @@ const s = StyleSheet.create({
     includeFontPadding: false,
     textAlignVertical: 'center',
   },
-  syncInstruction: {marginTop: 16, marginLeft: 12},
+  syncInstruction: {marginTop: 16, marginRight: 12},
   hint: {
     fontFamily: font.bold,
     fontSize: 17,
     lineHeight: 24,
     color: color.paper,
-    textAlign: 'right',
+    textAlign: 'left',
     marginTop: 56,
   },
   footer: {paddingHorizontal: 20, paddingTop: 12, paddingBottom: 18},

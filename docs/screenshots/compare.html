@@ -1,8 +1,8 @@
 <!doctype html>
-<html lang="he" dir="rtl">
+<html lang="en" dir="ltr">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Pocket Director · השוואה לפיגמה</title>
+<title>Pocket Director · Design comparison</title>
 <style>
 * {box-sizing:border-box}
 body {margin:0;background:#0c0f12;color:#f3f7fb;font:16px/1.5 system-ui,sans-serif}
@@ -26,19 +26,19 @@ p {font-size:14px;color:#abb4c0;max-width:740px;margin:18px auto 0;text-align:ce
 <main>
   <header>
     <h1 dir="ltr">Pocket Director</h1>
-    <a href="https://www.figma.com/design/IGkzPeMJiAbcua5v3eSmII/Pocket-Director?node-id=3-455">פתיחת העיצוב בפיגמה</a>
+    <a href="https://www.figma.com/design/IGkzPeMJiAbcua5v3eSmII/Pocket-Director?node-id=3-455">Open in Figma</a>
   </header>
-  <nav aria-label="בחירת מסך">
-    <button data-ref="projects" data-app="projects">פרויקטים</button>
-    <button data-ref="camera-a" data-app="editor" aria-pressed="true">זווית A</button>
-    <button data-ref="camera-b" data-app="camera-b">זווית B</button>
-    <button data-ref="portrait" data-app="export">ייצוא אנכי</button>
+  <nav aria-label="Choose a screen">
+    <button data-ref="projects" data-app="projects">Projects</button>
+    <button data-ref="camera-a" data-app="editor" aria-pressed="true">Angle A</button>
+    <button data-ref="camera-b" data-app="camera-b">Angle B</button>
+    <button data-ref="portrait" data-app="export">Portrait export</button>
   </nav>
   <div class="views">
-    <figure><figcaption>Figma</figcaption><div class="screen"><img id="reference" src="../motion/figma/camera-a.png" alt="העיצוב המקורי"></div></figure>
-    <figure><figcaption>Android</figcaption><div class="screen"><img id="emulator" src="editor.png" alt="צילום מסך מהאמולטור"></div></figure>
+    <figure><figcaption>Original Figma design</figcaption><div class="screen"><img id="reference" src="../motion/figma/camera-a.png" alt="Original design in Hebrew"></div></figure>
+    <figure><figcaption>Android app</figcaption><div class="screen"><img id="emulator" src="editor.png" alt="English Android emulator screenshot"></div></figure>
   </div>
-  <p>שני המסכים מוצגים באותו רוחב, החל מהקצה העליון של תוכן האפליקציה. בפיגמה מופיעות תמונות לדוגמה. באמולטור מוצגים שני טייקים של קפיצה מעל מעקה, צילום גוף מלא ותקריב של הנעליים והלוח. התזמון הותאם לרגע ההמראה. סרגל הניווט של אנדרואיד משאיר פחות מקום בתחתית המסך.</p>
+  <p>The original Hebrew design and the current English app share the same content width. The Android demo uses two takes of a rail jump, one wide and one close to the board, lined up at takeoff. The system navigation bar leaves slightly less room at the bottom.</p>
 </main>
 <script>
 const controls = document.querySelectorAll('button')

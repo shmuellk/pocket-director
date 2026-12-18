@@ -1,4 +1,11 @@
-import {demoInitialTime, isRampDemo, SavedDraft} from '../src/drafts';
+import {
+  demoInitialTime,
+  isRampDemo,
+  loadDrafts,
+  rampDemo,
+  SavedDraft,
+  storeDraft,
+} from '../src/drafts';
 
 jest.mock('@react-native-async-storage/async-storage', () =>
   require('@react-native-async-storage/async-storage/jest/async-storage-mock')
@@ -21,6 +28,15 @@ const ramp: SavedDraft = {
     audio: 'A',
   },
 };
+
+test('the English demo opens at the jump without renaming saved drafts', async () => {
+  const original = {...ramp, title: 'הפרויקט שלי'};
+  await storeDraft(original);
+  const [restored] = await loadDrafts();
+  expect(restored).toEqual(original);
+  expect(rampDemo.title).toBe('Rail Jump');
+  expect(demoInitialTime(restored)).toBe(rampDemo.jump);
+});
 
 test('demo drafts use the jump and cover from their own source files', () => {
   const legacy = {

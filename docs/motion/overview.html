@@ -1,8 +1,8 @@
 <!doctype html>
-<html lang="he" dir="rtl">
+<html lang="en" dir="ltr">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Pocket Director • סקירת עיצוב</title>
+<title>Pocket Director • Motion study</title>
 <style>
 *{box-sizing:border-box}
 :root{color-scheme:dark;--mint:#68ffd1;--dim:#afb8c3;--line:#303a43}
@@ -40,42 +40,42 @@ footer{margin-top:28px;color:var(--dim);font-size:14px}
 </style>
 <main>
   <header>
-    <div><h1 dir="ltr">Pocket Director<b>.</b></h1><p>שתי זוויות. רגע אחד.</p></div>
+    <div><h1 dir="ltr">Pocket Director<b>.</b></h1><p>Two angles. One moment.</p></div>
     <nav>
-      <a class="open" href="https://www.figma.com/proto/IGkzPeMJiAbcua5v3eSmII/Pocket-Director?page-id=0%3A1&amp;node-id=3-220&amp;starting-point-node-id=3%3A220&amp;scaling=scale-down">פתיחת הפרוטוטייפ</a>
-      <a href="https://www.figma.com/design/IGkzPeMJiAbcua5v3eSmII/Pocket-Director?node-id=3-455">קובץ העיצוב</a>
+      <a class="open" href="https://www.figma.com/proto/IGkzPeMJiAbcua5v3eSmII/Pocket-Director?page-id=0%3A1&amp;node-id=3-220&amp;starting-point-node-id=3%3A220&amp;scaling=scale-down">Open prototype</a>
+      <a href="https://www.figma.com/design/IGkzPeMJiAbcua5v3eSmII/Pocket-Director?node-id=3-455">Design file</a>
     </nav>
   </header>
   <div class="phones">
-    <figure><figcaption>פרויקטים <span class="num">01</span></figcaption><div class="glass"><img src="figma/projects.png" alt="מסך פרויקטים עם חזרה מהירה לקליפ האחרון"></div></figure>
-    <figure class="edit"><figcaption>החליפו זווית
-      <div class="switch" role="group" aria-label="בחירת מצלמה לתצוגה">
-        <button aria-pressed="true" aria-label="זווית רחבה" data-cam="A">A</button>
-        <button aria-pressed="false" aria-label="צילום מקרוב" data-cam="B">B</button>
+    <figure><figcaption>Projects <span class="num">01</span></figcaption><div class="glass"><img src="../screenshots/projects.png" alt="Projects and recent drafts"></div></figure>
+    <figure class="edit"><figcaption>Switch angles
+      <div class="switch" role="group" aria-label="Preview camera">
+        <button aria-pressed="true" aria-label="Wide shot" data-cam="A">A</button>
+        <button aria-pressed="false" aria-label="Close-up" data-cam="B">B</button>
       </div>
     </figcaption>
     <div class="glass" id="monitor">
-      <img src="figma/camera-a.png" alt="צילום רחב של הקפיצה בסקייטפארק">
-      <img class="alt" src="figma/camera-b.png" alt="תקריב של הסקייטבורד בנקודת החיתוך" aria-hidden="true">
+      <img src="../screenshots/editor.png" alt="Wide view of the skater clearing the rail">
+      <img class="alt" src="../screenshots/camera-b.png" alt="Close-up of the skateboard at the cut" aria-hidden="true">
     </div></figure>
-    <figure><figcaption>חיתוך אנכי <span class="num" dir="ltr">9:16</span></figcaption><div class="glass"><img src="figma/portrait.png" alt="מסגרת הייצוא משאירה את הרוכב במרכז ומכהה את השוליים שייחתכו"></div></figure>
+    <figure><figcaption>Portrait crop <span class="num" dir="ltr">9:16</span></figcaption><div class="glass"><img src="../screenshots/export.png" alt="Portrait export guides with shaded edges outside the crop"></div></figure>
   </div>
   <section>
     <div>
-      <h2>סנכרון ושמירה</h2>
-      <p>גלי הקול מתיישרים בנקודת מחיאת הכף. סימן האישור מופיע בסיום השמירה.</p>
-      <p>במצב תנועה מופחתת מוצגים סמלים קבועים.</p>
+      <h2>Sync and save</h2>
+      <p>The waveforms line up at the clap. A check mark appears when the export finishes.</p>
+      <p>Reduced motion uses static icons instead.</p>
       <nav dir="ltr"><a href="sync.json">Sync · Lottie</a><a href="saved.json">Saved · Lottie</a><a href="sync.svg">Sync · SVG</a><a href="saved.svg">Saved · SVG</a></nav>
     </div>
     <div class="examples">
-      <img class="loop" src="preview.gif" alt="הדגמה של יישור הגלים ושל סימון השמירה">
-      <img class="still" src="sync.svg" alt="הזוויות סונכרנו">
-      <img class="still" src="saved.svg" alt="השמירה הושלמה">
+      <img class="loop" src="preview.gif" alt="Waveform sync and save confirmation">
+      <img class="still" src="sync.svg" alt="Angles synced">
+      <img class="still" src="saved.svg" alt="Video saved">
     </div>
   </section>
   <footer>
-    <span>סקירת עיצוב לאנדרואיד · צילומי מסך מפיגמה</span>
-    <a href="https://www.figma.com/proto/IGkzPeMJiAbcua5v3eSmII/Pocket-Director?page-id=0%3A1&amp;node-id=12-15317&amp;starting-point-node-id=12%3A15317&amp;scaling=scale-down">מסלול עם תנועה מופחתת</a>
+    <span>Android motion study · App screenshots</span>
+    <a href="https://www.figma.com/proto/IGkzPeMJiAbcua5v3eSmII/Pocket-Director?page-id=0%3A1&amp;node-id=12-15317&amp;starting-point-node-id=12%3A15317&amp;scaling=scale-down">Reduced motion prototype</a>
   </footer>
 </main>
 <script>

@@ -274,7 +274,7 @@ export const Preview = forwardRef<PreviewRef, Props>(function Preview(
         <Pressable
           onPress={onExpand}
           accessibilityRole="button"
-          accessibilityLabel="הגדלת התצוגה"
+          accessibilityLabel="Full screen"
           disabled={!interactive}
           style={s.expand}
         >
@@ -288,7 +288,7 @@ export const Preview = forwardRef<PreviewRef, Props>(function Preview(
       {(!ready || error) && (
         <View style={s.overlay}>
           {error ? (
-            <Text style={s.error}>לא ניתן לנגן את הסרטונים במכשיר הזה</Text>
+            <Text style={s.error}>This device can’t play these videos.</Text>
           ) : (
             <ActivityIndicator color={color.mint} />
           )}

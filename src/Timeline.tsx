@@ -471,16 +471,16 @@ export function Timeline({
         onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
         accessible
         accessibilityRole="adjustable"
-        accessibilityLabel="ציר הזמן"
-        accessibilityHint="גררו חיתוך כדי להזיז אותו. לחצו לחיצה ממושכת לשינוי הזום."
+        accessibilityLabel="Timeline"
+        accessibilityHint="Drag a cut to move it. Long press for zoom controls."
         accessibilityState={{disabled}}
-        accessibilityValue={{text: seconds(time) + ' שניות'}}
+        accessibilityValue={{text: seconds(time) + ' seconds'}}
         accessibilityActions={[
           {name: 'increment'},
           {name: 'decrement'},
-          {name: 'zoomIn', label: 'הגדלת ציר הזמן'},
-          {name: 'zoomOut', label: 'הקטנת ציר הזמן'},
-          {name: 'fit', label: 'הצגת כל הקליפ'},
+          {name: 'zoomIn', label: 'Zoom in on timeline'},
+          {name: 'zoomOut', label: 'Zoom out on timeline'},
+          {name: 'fit', label: 'Fit entire clip'},
         ]}
         onAccessibilityAction={(e) => {
           if (disabled) return;
@@ -572,7 +572,7 @@ export function Timeline({
                 {plus && (
                   <Pressable
                     accessibilityRole="button"
-                    accessibilityLabel="הצגת כל הקליפ"
+                    accessibilityLabel="Fit entire clip"
                     disabled={disabled}
                     style={s.fit}
                     onPress={() => changeZoom(0)}
@@ -585,7 +585,7 @@ export function Timeline({
                 <Pressable
                   accessibilityRole="button"
                   accessibilityLabel={
-                    plus ? 'הגדלת ציר הזמן' : 'הקטנת ציר הזמן'
+                    plus ? 'Zoom in on timeline' : 'Zoom out on timeline'
                   }
                   disabled={locked}
                   onPress={() => changeZoom(plus ? 2 : 0.5)}
@@ -601,12 +601,12 @@ export function Timeline({
           })}
           <Text numberOfLines={1} adjustsFontSizeToFit style={s.hint}>
             {trimming
-              ? 'גררו את קצוות הקליפ'
+              ? 'Drag the clip edges'
               : edit.cuts.length
-              ? 'גררו חיתוך כדי להזיז אותו'
+              ? 'Drag a cut to move it'
               : zoom > 1
-              ? 'גררו את הסרט לגלילה'
-              : 'גררו בציר לבחירת רגע'}
+              ? 'Drag the strip to scroll'
+              : 'Drag to scrub'}
           </Text>
         </View>
       )}
@@ -728,7 +728,7 @@ const s = StyleSheet.create({
   },
   hint: {
     flex: 1,
-    textAlign: 'right',
+    textAlign: 'left',
     color: color.quiet,
     fontFamily: font.medium,
     fontSize: 13,

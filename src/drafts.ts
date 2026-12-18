@@ -11,7 +11,7 @@ export type SavedDraft = Omit<Draft, 'a' | 'b'> & {
 const prefix = 'director.draft.v1.';
 
 export const rampDemo = {
-  title: 'קפיצה מעל המעקה',
+  title: 'Rail Jump',
   duration: 5000,
   jump: 3200,
   cuts: [2000, 3120],

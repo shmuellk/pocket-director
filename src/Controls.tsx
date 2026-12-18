@@ -58,9 +58,11 @@ const Camera = memo(function Camera({
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={'זווית ' + angle}
+      accessibilityLabel={'Angle ' + angle}
       accessibilityState={{selected, disabled: disabled || selected}}
-      accessibilityHint={selected ? 'זווית פעילה' : 'יוצר חיתוך בנקודה הנוכחית'}
+      accessibilityHint={
+        selected ? 'Active angle' : 'Cuts to this angle at the playhead'
+      }
       disabled={disabled || selected}
       onPress={() => choose(angle)}
       style={({pressed}) => [s.camera, pressed && s.pressed]}
@@ -107,7 +109,7 @@ const Camera = memo(function Camera({
         <Icon name="check" size={15} color={color.ink} />
       </Animated.View>
       <Text numberOfLines={1} style={[s.cameraLabel, selected && s.highlight]}>
-        {selected ? 'זווית פעילה' : 'חיתוך ל־' + angle}
+        {selected ? 'Active angle' : 'Cut to ' + angle}
       </Text>
     </Pressable>
   );
@@ -162,7 +164,7 @@ export function PlayButton({
     <Pressable
       onPress={play}
       accessibilityRole="button"
-      accessibilityLabel={playing ? 'השהיה' : 'ניגון'}
+      accessibilityLabel={playing ? 'Pause' : 'Play'}
       disabled={disabled}
       accessibilityState={{disabled}}
       style={({pressed}) => [
@@ -192,26 +194,26 @@ export function Transport({
   return (
     <View style={s.transport}>
       <Tool
-        label="ביטול פעולה"
+        label="Undo"
         icon="undo"
         onPress={() => undo?.()}
         disabled={!undo}
       />
       <Tool
-        label="פריים קודם"
+        label="Previous frame"
         icon="previous"
         onPress={() => step(-1)}
         disabled={props.disabled}
       />
       <PlayButton {...props} />
       <Tool
-        label="פריים הבא"
+        label="Next frame"
         icon="next"
         onPress={() => step(1)}
         disabled={props.disabled}
       />
       <Tool
-        label="ביצוע חוזר"
+        label="Redo"
         icon="redo"
         onPress={() => redo?.()}
         disabled={!redo}
@@ -221,7 +223,7 @@ export function Transport({
 }
 
 export function audioLabel(audio: Edit['audio']) {
-  return audio ? 'שמע מזווית ' + audio : 'ללא שמע';
+  return audio ? 'Audio from ' + audio : 'Muted';
 }
 export function TimeRow({
   time,
@@ -264,10 +266,10 @@ export function TimeRow({
 
 export type Panel = 'trim' | 'sound' | 'frame' | 'sync';
 const tools = [
-  {id: 'trim', label: 'קיצור', icon: 'trim'},
-  {id: 'sound', label: 'שמע', icon: 'sound'},
-  {id: 'frame', label: 'מסגרת', icon: 'crop'},
-  {id: 'sync', label: 'סנכרון', icon: 'sync'},
+  {id: 'trim', label: 'Trim', icon: 'trim'},
+  {id: 'sound', label: 'Audio', icon: 'sound'},
+  {id: 'frame', label: 'Frame', icon: 'crop'},
+  {id: 'sync', label: 'Sync', icon: 'sync'},
 ] as const;
 export function ToolRow({open}: {open: (tool: Panel) => void}) {
   return (
@@ -308,7 +310,7 @@ export function AspectRow({
       {(inspector ? [...aspects.slice(1), aspects[0]] : aspects).map((a) => {
         const i = aspects.indexOf(a),
           active = aspect === a,
-          label = i ? a : 'מקור',
+          label = i ? a : 'Original',
           tint = active ? color.mint : color.paper;
         const [width, height] = dimensions[i];
         return (
@@ -396,7 +398,7 @@ export function AudioRow({
       {(['A', 'B', ''] as const).map((k) => {
         const active = edit.audio === k,
           disabled = k === 'A' ? !a.hasAudio : k === 'B' && !b.hasAudio;
-        const label = k ? 'זווית ' + k : 'השתקה';
+        const label = k ? 'Angle ' + k : 'Mute';
         return (
           <Pressable
             key={k || 'muted'}
@@ -465,7 +467,7 @@ const s = StyleSheet.create({
   cameraLabel: {
     position: 'absolute',
     bottom: 11,
-    right: 12,
+    left: 12,
     color: color.paper,
     fontSize: 14,
     lineHeight: 20,
@@ -527,7 +529,7 @@ const s = StyleSheet.create({
   tools: {
     borderRadius: 20,
     backgroundColor: color.key,
-    flexDirection: 'row-reverse',
+    flexDirection: 'row',
     minHeight: 82,
   },
   tool: {flex: 1, alignItems: 'center', justifyContent: 'center', gap: 6},

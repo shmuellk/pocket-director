@@ -33,7 +33,7 @@ function Project() {
     loadDrafts()
       .then(setDrafts)
       .catch(() =>
-        Alert.alert('טעינת הטיוטות נכשלה', 'נסו לפתוח מחדש את האפליקציה.')
+        Alert.alert('Couldn’t load drafts', 'Close and reopen Pocket Director.')
       )
       .finally(() => setPending(null));
   }, []);
@@ -46,8 +46,8 @@ function Project() {
       .then(() => storeDraft(item))
       .catch(() => {
         Alert.alert(
-          'השמירה נכשלה',
-          'השינויים האחרונים זמינים כעת רק עד סגירת האפליקציה. בדקו שיש מקום פנוי במכשיר.'
+          'Couldn’t save the draft',
+          'Your latest edits will be lost when you close the app. Check the available storage on your device.'
         );
       });
   }, []);
@@ -61,7 +61,7 @@ function Project() {
 
   function start(a: Clip, b: Clip, name: string, fromDemo = false) {
     const updatedAt = Date.now();
-    const base = name.trim() || 'קליפ חדש';
+    const base = name.trim() || 'Untitled project';
     let title = base;
     for (let num = 2; drafts.some((item) => item.title === title); num++) {
       title = base + ' ' + num;
@@ -102,11 +102,14 @@ function Project() {
     } catch {
       if (item) {
         Alert.alert(
-          'לא ניתן לפתוח את הטיוטה',
-          'בדקו ששני סרטוני המקור עדיין זמינים במכשיר ושיש גישה אליהם.'
+          'Couldn’t open the draft',
+          'Check that both original videos are on this device and that Pocket Director can access them.'
         );
       } else {
-        Alert.alert('פתיחת הדמו נכשלה', 'בדקו שיש מקום פנוי במכשיר ונסו שוב.');
+        Alert.alert(
+          'Couldn’t open the demo',
+          'Check the available storage on your device and try again.'
+        );
       }
     } finally {
       setPending(null);
@@ -115,21 +118,25 @@ function Project() {
 
   function confirmDelete(item: SavedDraft) {
     Alert.alert(
-      'מחיקת טיוטה',
-      'למחוק את הטיוטה ״' + item.title + '״? סרטוני המקור יישארו במכשיר.',
+      'Delete draft?',
+      'Delete “' +
+        item.title +
+        '”? Your original videos will stay on this device.',
       [
-        {text: 'ביטול', style: 'cancel'},
+        {text: 'Cancel', style: 'cancel'},
         {
-          text: 'מחיקה',
+          text: 'Delete',
           style: 'destructive',
           onPress: () => {
             setPending(item.id);
             writes.current = writes.current
               .then(() => removeDraft(item.id))
-              .then(() =>
-                setDrafts((rows) => rows.filter((row) => row.id !== item.id))
-              )
-              .catch(() => Alert.alert('מחיקת הטיוטה נכשלה'))
+              .then(() => {
+                setDrafts((rows) => rows.filter((row) => row.id !== item.id));
+                media.discardImport?.(item.a);
+                media.discardImport?.(item.b);
+              })
+              .catch(() => Alert.alert('Couldn’t delete the draft'))
               .finally(() => setPending(null));
           },
         },

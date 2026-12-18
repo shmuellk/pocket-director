@@ -59,10 +59,10 @@ const Lane = memo(function Lane({
       {!clip.hasAudio || !path ? (
         <Text style={s.silent}>
           {!clip.hasAudio
-            ? 'ללא שמע'
+            ? 'No audio'
             : samples.length
-            ? 'שקט'
-            : 'גל השמע אינו זמין'}
+            ? 'Silent'
+            : 'Waveform unavailable'}
         </Text>
       ) : (
         <Svg height={58} width={width}>
@@ -159,7 +159,7 @@ function AlignmentGraph({a, b, edit, time, disabled, seek}: GraphProps) {
         onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
         accessible={!scanning}
         accessibilityRole="adjustable"
-        accessibilityLabel="מיקום בשתי הזוויות"
+        accessibilityLabel="Playback position for both angles"
         accessibilityState={{disabled}}
         accessibilityValue={{
           min: 0,
@@ -213,7 +213,7 @@ export function SyncScan({
   const {height} = useStudioSize();
   return (
     <View style={s.scan} accessibilityViewIsModal>
-      <Header title="סנכרון" back={back} />
+      <Header title="Sync" back={back} />
       <View
         style={[
           s.scanGraph,
@@ -222,20 +222,18 @@ export function SyncScan({
       >
         <AlignmentGraph a={a} b={b} edit={edit} />
       </View>
-      <Text style={s.scanHeading}>מחפשים את מחיאת הכף</Text>
-      <Text style={[s.hint, s.scanNote]}>
-        משווים בין רצועות השמע של שתי הזוויות
-      </Text>
+      <Text style={s.scanHeading}>Finding the clap</Text>
+      <Text style={[s.hint, s.scanNote]}>Comparing both audio tracks</Text>
     </View>
   );
 }
 
 const steps = ['−0.5s', '−1f', '+1f', '+0.5s'];
 const descriptions = [
-  'חצי שנייה אחורה',
-  'פריים אחורה',
-  'פריים קדימה',
-  'חצי שנייה קדימה',
+  'Back half a second',
+  'Back one frame',
+  'Forward one frame',
+  'Forward half a second',
 ];
 
 export function SyncPanel({
@@ -291,16 +289,16 @@ export function SyncPanel({
         seek={seek}
       />
       <Animated.View style={[s.status, {opacity: indicator}]}>
-        <Text numberOfLines={1} adjustsFontSizeToFit style={s.heading}>
-          {matched ? 'מחיאת הכף זוהתה' : 'כוונון ידני'}
-        </Text>
         <View style={s.dot} />
+        <Text numberOfLines={1} adjustsFontSizeToFit style={s.heading}>
+          {matched ? 'Clap detected' : 'Manual sync'}
+        </Text>
       </Animated.View>
       <View style={[s.row, s.offsetRow]}>
+        <Text style={s.caption}>Time offset</Text>
         <Text style={s.offset}>
           {(offset > 0 ? '+' : '') + (offset / 1000).toFixed(3) + ' s'}
         </Text>
-        <Text style={s.caption}>הפרש בין הזוויות</Text>
       </View>
       <View style={[s.row, s.adjustments]}>
         {deltas.map((delta, i) => {
@@ -339,16 +337,14 @@ export function SyncPanel({
           style={s.reset}
           accessibilityRole="button"
           accessibilityLabel={
-            automatic === null ? 'איפוס ההפרש' : 'חזרה לסנכרון האוטומטי'
+            automatic === null ? 'Reset offset' : 'Restore automatic sync'
           }
           disabled={disabled}
           onPress={() => adjust(reset)}
         >
           {({pressed}) => (
             <Text style={[s.hint, pressed && s.highlight]}>
-              {automatic === null
-                ? 'איפוס ההפרש'
-                : 'אפשר לחזור לסנכרון האוטומטי'}
+              {automatic === null ? 'Reset offset' : 'Restore automatic sync'}
             </Text>
           )}
         </Pressable>
@@ -356,13 +352,13 @@ export function SyncPanel({
         <View style={s.reset}>
           <Text style={s.hint}>
             {matched
-              ? 'אפשר לדייק את ההתאמה עד לרמת הפריים'
-              : 'בחרו רגע משותף בשני הצילומים וכוונו את ההפרש'}
+              ? 'Adjust the sync one frame at a time.'
+              : 'Align the same moment in both videos.'}
           </Text>
         </View>
       )}
       <View style={{flexGrow: 1, minHeight: 12}} />
-      <Button label="מעבר לעריכה" disabled={disabled} onPress={go} />
+      <Button label="Open editor" disabled={disabled} onPress={go} />
     </View>
   );
 }
@@ -446,26 +442,24 @@ const s = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 13,
-    paddingRight: 5,
-    justifyContent: 'flex-end',
+    paddingLeft: 4,
   },
   heading: {
     fontFamily: font.semi,
     fontSize: 19,
     lineHeight: 26,
     color: color.paper,
-    textAlign: 'right',
+    textAlign: 'left',
     flexShrink: 1,
   },
   dot: {
     height: 7,
     width: 7,
     borderRadius: 4,
-    marginTop: 5,
     backgroundColor: color.mint,
     boxShadow: '0px 0px 8px rgba(104,255,209,0.5)',
   },
-  offsetRow: {marginTop: 30, alignItems: 'flex-start'},
+  offsetRow: {marginTop: 30},
   offset: {
     fontFamily: font.mono,
     fontSize: 18,
@@ -477,9 +471,8 @@ const s = StyleSheet.create({
     fontFamily: font.medium,
     fontSize: 16,
     lineHeight: 24,
-    marginTop: 5,
     color: color.quiet,
-    textAlign: 'right',
+    textAlign: 'left',
   },
   adjustments: {marginTop: 31},
   step: {
@@ -506,13 +499,13 @@ const s = StyleSheet.create({
     minHeight: 48,
     marginTop: 9,
     justifyContent: 'center',
-    alignItems: 'flex-end',
+    alignItems: 'flex-start',
   },
   hint: {
     fontFamily: font.medium,
     fontSize: 14,
     lineHeight: 20,
     color: color.quiet,
-    textAlign: 'right',
+    textAlign: 'left',
   },
 });

@@ -148,6 +148,9 @@ export function exportOptions(a: Clip, b: Clip, edit: Edit) {
 
 export const media = NativeModules.DirectorMedia as {
   pick(): Promise<Clip | null>;
+  // iOS keeps a private, independent copy per selection. Android reads the original URI.
+  sameImport?(first: string, second: string): Promise<boolean>;
+  discardImport?(uri: string): void;
   demo(): Promise<[Clip, Clip]>;
   restore(uri: string): Promise<Clip>;
   exportClip(options: ReturnType<typeof exportOptions>): Promise<string>;

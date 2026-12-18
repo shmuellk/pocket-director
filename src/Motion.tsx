@@ -51,7 +51,10 @@ export function MotionProvider({children}: {children: React.ReactNode}) {
   const change = (value: boolean) => {
     setManual(value);
     AsyncStorage.setItem(STORAGE_KEY, value ? '1' : '0').catch(() =>
-      Alert.alert('ההעדפה לא נשמרה', 'ההגדרה תישאר פעילה עד לסגירת האפליקציה.')
+      Alert.alert(
+        'Couldn’t save your preference',
+        'This setting applies until you close the app.'
+      )
     );
   };
   return (
@@ -101,28 +104,28 @@ export function MotionSettings({back}: {back: () => void}) {
   }, [back]);
   return (
     <View style={styles.root}>
-      <Header title="תצוגה ותנועה" back={back} />
+      <Header title="Display & motion" back={back} />
       <ScrollView contentContainerStyle={s.body}>
         <Pressable
           accessibilityRole="switch"
-          accessibilityLabel="תנועה מופחתת"
+          accessibilityLabel="Reduce motion"
           accessibilityState={{checked: reduced, disabled: system}}
           onPress={() => change(!reduced)}
           disabled={system}
           style={s.toggle}
         >
+          <Text style={s.heading}>Reduce motion</Text>
           <View style={[s.rail, reduced && s.activeRail]}>
             <View style={[s.thumb, reduced && s.activeThumb]} />
           </View>
-          <Text style={s.heading}>תנועה מופחתת</Text>
         </Pressable>
         <Text style={[s.explainer, s.description]}>
           {system
-            ? 'תנועה מופחתת פעילה בהגדרות המכשיר.'
-            : 'מעבר מיידי בין מסכים וחיווי קבוע בסיום הסנכרון והשמירה.'}
+            ? 'Reduce motion is on in your device settings.'
+            : 'Skip transitions and use still icons for sync and save.'}
         </Text>
         <View style={s.sep} />
-        <Text style={s.heading}>חיווי חזותי</Text>
+        <Text style={s.heading}>Animation previews</Text>
         <View style={s.samples}>
           {(['sync', 'saved'] as const).map((kind) => (
             <View key={kind} style={s.example}>
@@ -130,13 +133,13 @@ export function MotionSettings({back}: {back: () => void}) {
                 <MotionMark kind={kind} size={markSize} />
               </View>
               <Text style={s.explainer}>
-                {kind === 'sync' ? 'סנכרון' : 'שמירה'}
+                {kind === 'sync' ? 'Sync' : 'Save'}
               </Text>
             </View>
           ))}
         </View>
         <View style={{flex: 1, minHeight: 24}} />
-        <Button label="חזרה לפרויקטים" onPress={back} />
+        <Button label="Back to projects" onPress={back} />
       </ScrollView>
     </View>
   );
@@ -148,7 +151,7 @@ const s = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
     minHeight: 48,
-    paddingLeft: 4,
+    paddingRight: 4,
   },
   rail: {
     backgroundColor: color.low,
@@ -170,10 +173,10 @@ const s = StyleSheet.create({
     fontSize: 19,
     lineHeight: 26,
     fontFamily: font.semi,
-    textAlign: 'right',
+    textAlign: 'left',
   },
   explainer: {...styles.text, color: color.quiet},
-  description: {marginTop: 25, marginLeft: 12, minHeight: 48},
+  description: {marginTop: 25, marginRight: 12, minHeight: 48},
   sep: {
     height: 1,
     backgroundColor: color.divider,

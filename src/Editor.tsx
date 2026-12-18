@@ -3,6 +3,7 @@ import {
   Animated,
   AppState,
   BackHandler,
+  Platform,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -61,17 +62,17 @@ type Props = {
 };
 type Screen = 'edit' | 'sync' | 'export' | 'saving' | 'done';
 const titles = {
-  edit: 'עריכה',
-  sync: 'סנכרון זוויות',
-  export: 'ייצוא',
-  saving: 'מייצא את הקליפ',
-  done: 'הקליפ מוכן',
+  edit: 'Edit',
+  sync: 'Sync angles',
+  export: 'Export',
+  saving: 'Exporting video',
+  done: 'Video ready',
 };
 const panelTitles = {
-  trim: 'קיצור הקליפ',
-  frame: 'מסגרת',
-  sound: 'מקור השמע',
-  sync: 'סנכרון',
+  trim: 'Trim clip',
+  frame: 'Frame',
+  sound: 'Audio source',
+  sync: 'Sync',
 };
 
 export function Editor({
@@ -271,8 +272,10 @@ export function Editor({
       const saving = (e as {code?: string}).code === 'SAVE';
       setError(
         saving
-          ? 'השמירה בגלריה נכשלה. בדקו שיש מקום פנוי במכשיר.'
-          : 'הייצוא נכשל. נסו לבחור רזולוציה אחרת או לשנות את החיתוך.'
+          ? Platform.OS === 'ios'
+            ? 'Couldn’t save to Photos. Check Photos access and available storage.'
+            : 'Couldn’t save to your gallery. Check the available storage on your device.'
+          : 'Export failed. Try another resolution or adjust the trim.'
       );
       setScreen('export');
     } finally {
@@ -334,7 +337,7 @@ export function Editor({
             <Text style={s.clock}>{timecode(time, fps)}</Text>
             <Tool
               icon="minimize"
-              label="הקטנת התצוגה"
+              label="Exit full screen"
               onPress={() => setFull(false)}
             />
           </View>
@@ -345,7 +348,7 @@ export function Editor({
             action={
               screen === 'edit' ? (
                 <Button
-                  label="ייצוא"
+                  label="Export"
                   small
                   icon="launch"
                   disabled={!ready}
@@ -396,14 +399,14 @@ export function Editor({
                 {timecode(time - edit.trimStart, fps)}
               </Text>
               <Text style={[s.previewTime, s.right]}>
-                {edit.aspect === 'source' ? 'מקור' : edit.aspect}
+                {edit.aspect === 'source' ? 'Original' : edit.aspect}
               </Text>
             </View>
           )}
           {(output || sync) && (
             <Pressable
               accessibilityRole="button"
-              accessibilityLabel={playing ? 'השהיה' : 'ניגון'}
+              accessibilityLabel={playing ? 'Pause' : 'Play'}
               onPress={play}
               disabled={!ready}
               style={s.previewTap}
@@ -439,7 +442,7 @@ export function Editor({
               accessibilityRole="button"
               onPress={() => setFull(false)}
             >
-              <Text style={styles.link}>חזרה לעריכה</Text>
+              <Text style={styles.link}>Back to editor</Text>
             </Pressable>
           </View>
         ) : output ? (
@@ -524,14 +527,14 @@ export function Editor({
               ) : (
                 <View style={s.panel}>
                   <View style={s.panelTitle}>
+                    <Text style={s.heading}>{panelTitles[panel]}</Text>
                     <Pressable
                       accessibilityRole="button"
                       style={s.done}
                       onPress={() => go('edit')}
                     >
-                      <Text style={styles.link}>סיום</Text>
+                      <Text style={styles.link}>Done</Text>
                     </Pressable>
-                    <Text style={s.heading}>{panelTitles[panel]}</Text>
                   </View>
                   {panel === 'sound' && (
                     <>
@@ -543,8 +546,8 @@ export function Editor({
                       />
                       <Text style={s.hint}>
                         {edit.audio
-                          ? 'השמע ממשיך גם כשהזווית מתחלפת'
-                          : 'הקליפ יישמר ללא שמע'}
+                          ? 'The same audio plays across every cut.'
+                          : 'Your video will have no sound.'}
                       </Text>
                     </>
                   )}
@@ -556,25 +559,26 @@ export function Editor({
                         choose={(aspect) => update({...edit, aspect})}
                       />
                       <Text style={s.hint}>
-                        בדקו את גבולות החיתוך לפני הייצוא
+                        Check the crop before you export.
                       </Text>
                     </>
                   )}
                   {trimming && (
                     <>
                       <View style={s.row}>
+                        <Text style={styles.text}>Start</Text>
                         <Text style={s.clock}>
                           {timecode(edit.trimStart, fps)}
                         </Text>
-                        <Text style={styles.text}>התחלה</Text>
                       </View>
                       <View style={s.row}>
+                        <Text style={styles.text}>End</Text>
                         <Text style={s.clock}>
                           {timecode(edit.trimEnd, fps)}
                         </Text>
-                        <Text style={styles.text}>סיום</Text>
                       </View>
                       <View style={s.row}>
+                        <Text style={s.hint}>Drag the handles to trim.</Text>
                         <Pressable
                           accessibilityRole="button"
                           onPress={() =>
@@ -582,11 +586,8 @@ export function Editor({
                           }
                           hitSlop={10}
                         >
-                          <Text style={styles.link}>איפוס</Text>
+                          <Text style={styles.link}>Reset</Text>
                         </Pressable>
-                        <Text style={s.hint}>
-                          גררו את הידיות כדי לקצר את הקליפ
-                        </Text>
                       </View>
                     </>
                   )}
@@ -679,13 +680,13 @@ const s = StyleSheet.create({
     fontFamily: font.semi,
     fontSize: 19,
     color: color.paper,
-    textAlign: 'right',
+    textAlign: 'left',
   },
   hint: {
     fontFamily: font.medium,
     fontSize: 14,
     color: color.quiet,
-    textAlign: 'right',
+    textAlign: 'left',
   },
   clock: {fontFamily: font.mono, fontSize: 18, color: color.paper},
   toolbar: {
